@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>✏️ Редактировать рецепт</h2>
+<form method="post">
+    <div class="mb-3">
+        <label>Пациент</label>
+        <select name="patient_id" class="form-control" required>
+            {% for p in patients %}
+                <option value="{{ p.id }}" {% if p.id == prescription.patient_id %}selected{% endif %}>
+                    {{ p.full_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Врач</label>
+        <select name="doctor_id" class="form-control" required>
+            {% for d in doctors %}
+                <option value="{{ d.id }}" {% if d.id == prescription.doctor_id %}selected{% endif %}>
+                    {{ d.full_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Медикамент</label>
+        <select name="medication_id" class="form-control">
+            <option value="">Не выбран</option>
+            {% for m in medications %}
+                <option value="{{ m.id }}" {% if m.id == prescription.medication_id %}selected{% endif %}>
+                    {{ m.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Срок действия (дней)</label>
+        <input type="number" name="validity_days" class="form-control" value="{{ prescription.validity_days or 30 }}">
+    </div>
+    <div class="mb-3">
+        <label>Инструкция по применению</label>
+        <textarea name="dosage_instructions" class="form-control">{{ prescription.dosage_instructions or '' }}</textarea>
+    </div>
+    <div class="mb-3">
+        <label>Статус</label>
+        <select name="status" class="form-control">
+            <option value="Активен" {% if prescription.status == 'Активен' %}selected{% endif %}>Активен</option>
+            <option value="Использован" {% if prescription.status == 'Использован' %}selected{% endif %}>Использован</option>
+            <option value="Просрочен" {% if prescription.status == 'Просрочен' %}selected{% endif %}>Просрочен</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Сохранить</button>
+    <a href="/prescriptions" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

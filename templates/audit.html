@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% import "macros/pagination.html" as pag %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0 fw-bold">
+                <i class="bi bi-shield-lock-fill text-danger me-2"></i>Аудит-лог
+            </h2>
+            <p class="text-muted small mb-0">История всех действий в системе</p>
+        </div>
+        <span class="badge bg-danger fs-6">{{ total }} событий</span>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-2">
+            <form method="get" action="/audit" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label form-label-sm mb-1 text-muted">Поиск</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Email или описание..." value="{{ search }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label form-label-sm mb-1 text-muted">Действие</label>
+                    <select name="action_filter" class="form-select form-select-sm">
+                        <option value="">Все действия</option>
+                        {% for a in actions %}
+                        <option value="{{ a }}" {% if action_filter == a %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label form-label-sm mb-1 text-muted">Сущность</label>
+                    <select name="entity_filter" class="form-select form-select-sm">
+                        <option value="">Все сущности</option>
+                        {% for e in entities %}
+                        <option value="{{ e }}" {% if entity_filter == e %}selected{% endif %}>{{ e }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Применить
+                    </button>
+                    <a href="/audit" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-x"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблица -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:140px">Время</th>
+                            <th style="width:180px">Пользователь</th>
+                            <th style="width:90px">Действие</th>
+                            <th style="width:110px">Сущность</th>
+                            <th style="width:50px">ID</th>
+                            <th>Описание</th>
+                            <th style="width:100px">IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not logs %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                Записей не найдено
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% for log in logs %}
+                        <tr>
+                            <td class="text-muted small">
+                                {{ log.created_at.strftime('%d.%m.%Y') }}<br>
+                                <strong>{{ log.created_at.strftime('%H:%M:%S') }}</strong>
+                            </td>
+                            <td>
+                                <i class="bi bi-person-fill text-secondary me-1"></i>
+                                <span class="small">{{ log.user_email }}</span>
+                            </td>
+                            <td>
+                                {% if log.action == 'LOGIN' %}<span class="badge bg-success">LOGIN</span>
+                                {% elif log.action == 'LOGOUT' %}<span class="badge bg-secondary">LOGOUT</span>
+                                {% elif log.action == 'CREATE' %}<span class="badge bg-primary">CREATE</span>
+                                {% elif log.action == 'UPDATE' %}<span class="badge bg-warning text-dark">UPDATE</span>
+                                {% elif log.action == 'DELETE' %}<span class="badge bg-danger">DELETE</span>
+                                {% elif log.action == 'EXPORT' %}<span class="badge bg-info text-dark">EXPORT</span>
+                                {% else %}<span class="badge bg-light text-dark">{{ log.action }}</span>{% endif %}
+                            </td>
+                            <td class="small">
+                                {% if log.entity == 'Doctor' %}<i class="bi bi-person-badge me-1"></i>
+                                {% elif log.entity == 'Patient' %}<i class="bi bi-person-heart me-1"></i>
+                                {% elif log.entity == 'Appointment' %}<i class="bi bi-calendar-check me-1"></i>
+                                {% elif log.entity == 'Medication' %}<i class="bi bi-capsule me-1"></i>
+                                {% elif log.entity == 'Prescription' %}<i class="bi bi-file-earmark-medical me-1"></i>
+                                {% elif log.entity == 'User' %}<i class="bi bi-shield-person me-1"></i>
+                                {% endif %}
+                                {{ log.entity }}
+                            </td>
+                            <td class="text-muted small text-center">
+                                {% if log.entity_id %}#{{ log.entity_id }}{% else %}&mdash;{% endif %}
+                            </td>
+                            <td class="small text-truncate" style="max-width:280px" title="{{ log.description }}">
+                                {{ log.description or '&mdash;' }}
+                            </td>
+                            <td class="text-muted small font-monospace">{{ log.ip_address or '&mdash;' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% set extra = "" %}
+    {% if search %}{% set extra = extra + "&search=" + search %}{% endif %}
+    {% if action_filter %}{% set extra = extra + "&action_filter=" + action_filter %}{% endif %}
+    {% if entity_filter %}{% set extra = extra + "&entity_filter=" + entity_filter %}{% endif %}
+    {{ pag.render_pagination(page, total_pages, total, "/audit", extra) }}
+
+</div>
+{% endblock %}

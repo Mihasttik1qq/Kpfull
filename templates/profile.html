@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 960px;">
+
+    <!-- Шапка профиля -->
+    <div class="card border-0 shadow-sm mb-4 overflow-hidden">
+        <div style="background: linear-gradient(135deg, #006655 0%, #009688 50%, #00bcd4 100%); height: 120px; position:relative;">
+            <div style="position:absolute; bottom:-40px; left:32px;">
+                <div style="width:80px; height:80px; border-radius:50%; background:white;
+                            border: 4px solid white; display:flex; align-items:center; justify-content:center;
+                            font-size:2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    {% if user_role == 'admin' %}🛡️{% else %}👨‍⚕️{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="card-body pt-0 ps-5 ms-5">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mt-2">
+                <div>
+                    <h4 class="mb-0 fw-bold">{{ user_email }}</h4>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        <span class="badge {% if user_role == 'admin' %}bg-danger{% else %}bg-primary{% endif %} fs-6">
+                            {% if user_role == 'admin' %}👑 Администратор{% else %}🩺 Врач{% endif %}
+                        </span>
+                        <span class="badge {% if user_status == 'online' %}bg-success{% else %}bg-secondary{% endif %}">
+                            <i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>
+                            {{ 'Онлайн' if user_status == 'online' else 'Оффлайн' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="text-muted small">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    Сессия активна с {{ login_time or 'сегодня' }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Левая колонка: статистика -->
+        <div class="col-md-4">
+
+            <!-- Моя активность -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header fw-semibold border-0 pb-0" style="background:transparent;">
+                    <i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Моя активность
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Создано записей</span>
+                        <strong>{{ my_stats.creates }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Обновлений</span>
+                        <strong>{{ my_stats.updates }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Экспортов</span>
+                        <strong>{{ my_stats.exports }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        <span class="text-muted small">Всего действий</span>
+                        <strong class="text-primary">{{ my_stats.total }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права доступа -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header fw-semibold border-0 pb-0" style="background:transparent;">
+                    <i class="bi bi-shield-check-fill text-success me-2"></i>Права доступа
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% set perms = [
+                            ('Просмотр врачей', True),
+                            ('Просмотр пациентов', True),
+                            ('Просмотр записей', True),
+                            ('Просмотр медикаментов', True),
+                            ('Просмотр рецептов', True),
+                            ('Создание/редакт. записей', True),
+                            ('Удаление врачей', user_role == 'admin'),
+                            ('Удаление пациентов', user_role == 'admin'),
+                            ('Удаление медикаментов', user_role == 'admin'),
+                            ('Аудит-лог', user_role == 'admin'),
+                            ('Управление пользователями', user_role == 'admin'),
+                        ] %}
+                        {% for perm_name, allowed in perms %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                            <span class="small">{{ perm_name }}</span>
+                            {% if allowed %}
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                            {% else %}
+                                <i class="bi bi-x-circle-fill text-danger"></i>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка -->
+        <div class="col-md-8">
+
+            <!-- Последние мои действия -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header fw-semibold border-0 d-flex justify-content-between" style="background:transparent;">
+                    <span><i class="bi bi-clock-history text-warning me-2"></i>Мои последние действия</span>
+                    <span class="text-muted small">последние 10</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if my_logs %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Время</th>
+                                    <th>Действие</th>
+                                    <th>Объект</th>
+                                    <th>Описание</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in my_logs %}
+                                <tr>
+                                    <td class="text-muted small">
+                                        {{ log.created_at.strftime('%d.%m %H:%M') }}
+                                    </td>
+                                    <td>
+                                        {% if log.action == 'LOGIN' %}<span class="badge bg-success">LOGIN</span>
+                                        {% elif log.action == 'LOGOUT' %}<span class="badge bg-secondary">LOGOUT</span>
+                                        {% elif log.action == 'CREATE' %}<span class="badge bg-primary">CREATE</span>
+                                        {% elif log.action == 'UPDATE' %}<span class="badge bg-warning text-dark">UPDATE</span>
+                                        {% elif log.action == 'DELETE' %}<span class="badge bg-danger">DELETE</span>
+                                        {% elif log.action == 'EXPORT' %}<span class="badge bg-info text-dark">EXPORT</span>
+                                        {% else %}<span class="badge bg-light text-dark">{{ log.action }}</span>{% endif %}
+                                    </td>
+                                    <td class="small">{{ log.entity }}{% if log.entity_id %} #{{ log.entity_id }}{% endif %}</td>
+                                    <td class="small text-muted text-truncate" style="max-width:200px"
+                                        title="{{ log.description }}">{{ log.description or '—' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                        Действий пока нет
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Смена пароля -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header fw-semibold border-0" style="background:transparent;">
+                    <i class="bi bi-key-fill text-warning me-2"></i>Сменить пароль
+                </div>
+                <div class="card-body">
+                    {% if pwd_error %}
+                    <div class="alert alert-danger py-2 small">{{ pwd_error }}</div>
+                    {% endif %}
+                    {% if pwd_ok %}
+                    <div class="alert alert-success py-2 small">Пароль успешно изменён!</div>
+                    {% endif %}
+                    <form method="post" action="/profile/change_password" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small">Текущий пароль</label>
+                            <input type="password" name="current_password" class="form-control form-control-sm"
+                                   placeholder="••••••••" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Новый пароль</label>
+                            <input type="password" name="new_password" class="form-control form-control-sm"
+                                   placeholder="••••••••" required minlength="6">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Повторить</label>
+                            <input type="password" name="confirm_password" class="form-control form-control-sm"
+                                   placeholder="••••••••" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-warning">
+                                <i class="bi bi-key me-1"></i>Сменить пароль
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

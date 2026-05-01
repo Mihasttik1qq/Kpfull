@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📋 Рецепты</h2>
+<div class="page-actions">
+    <a href="/prescriptions/create" class="btn-add">➕ Выписать рецепт</a>
+    <a class="btn btn-edit" href="/export/prescriptions/excel">📊 Export Excel</a>
+</div>
+
+<form method="get" action="/prescriptions" class="d-flex gap-2 mb-3">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="search" class="form-control"
+               placeholder="Поиск по пациенту или врачу..." value="{{ search }}">
+    </div>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Найти</button>
+    {% if search %}<a href="/prescriptions" class="btn btn-outline-secondary"><i class="bi bi-x"></i></a>{% endif %}
+</form>
+
+<div class="cards-container">
+{% for p in prescriptions %}
+<div class="card">
+    <h3>Рецепт №{{ p.id }}</h3>
+    <p><strong>Пациент:</strong> {{ p.patient.full_name if p.patient else '—' }}</p>
+    <p><strong>Врач:</strong> {{ p.doctor.full_name if p.doctor else '—' }}</p>
+    <p><strong>Медикамент:</strong> {{ p.medication.name if p.medication else '—' }}</p>
+    <p><strong>Выдан:</strong> {{ p.issue_date.strftime('%d.%m.%Y') if p.issue_date else '—' }}</p>
+    <p><strong>Срок действия:</strong> {{ p.validity_days }} дней</p>
+    <p><em>{{ p.dosage_instructions or 'Без инструкций' }}</em></p>
+    <span class="badge {% if p.status == 'Активен' %}green{% elif p.status == 'Просрочен' %}red{% else %}yellow{% endif %}">
+        {{ p.status }}
+    </span>
+    <div class="card-footer">
+        <a href="/prescriptions/edit/{{ p.id }}" class="btn btn-edit">✏️ Изменить</a>
+        <a href="/prescriptions/delete/{{ p.id }}" class="btn btn-delete">🗑 Удалить</a>
+    </div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

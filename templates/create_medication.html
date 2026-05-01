@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>➕ Добавить медикамент</h2>
+<form method="post">
+    <div class="mb-3"><label>Название</label><input type="text" name="name" class="form-control" required></div>
+    <div class="mb-3"><label>Производитель</label><input type="text" name="manufacturer" class="form-control"></div>
+    <div class="mb-3"><label>Дозировка</label><input type="text" name="dosage" class="form-control"></div>
+    <div class="mb-3"><label>Форма выпуска</label><input type="text" name="form" class="form-control"></div>
+    <div class="mb-3"><label>Цена (руб.)</label><input type="number" name="price" class="form-control"></div>
+    <div class="mb-3"><label>Остаток на складе</label><input type="number" name="stock_quantity" class="form-control" value="0"></div>
+    <div class="mb-3"><label>Описание</label><textarea name="description" class="form-control"></textarea></div>
+    <button type="submit" class="btn btn-success">Сохранить</button>
+    <a href="/medications" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

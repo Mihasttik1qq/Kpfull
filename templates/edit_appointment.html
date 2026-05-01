@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Редактировать запись</h2>
+    <form method="post" action="/appointments/edit/{{ appointment.id }}">
+
+        <div class="mb-3">
+            <label class="form-label">Врач</label>
+            <select name="doctor_id" class="form-control" required>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}" {% if doctor.id == appointment.doctor_id %}selected{% endif %}>
+                    {{ doctor.full_name }} ({{ doctor.specialization }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Пациент</label>
+            <select name="patient_id" class="form-control" required>
+                {% for patient in patients %}
+                <option value="{{ patient.id }}" {% if patient.id == appointment.patient_id %}selected{% endif %}>
+                    {{ patient.full_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Дата и время</label>
+            <input type="datetime-local" name="date" class="form-control"
+                   value="{{ appointment.date.strftime('%Y-%m-%dT%H:%M') }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Тип записи</label>
+            <select name="type" class="form-control" required>
+                <option value="Приём" {% if appointment.type == "Приём" %}selected{% endif %}>Приём</option>
+                <option value="Анализ" {% if appointment.type == "Анализ" %}selected{% endif %}>Анализ</option>
+                <option value="Операция" {% if appointment.type == "Операция" %}selected{% endif %}>Операция</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Статус</label>
+            <select name="status" class="form-control">
+                <option value="Запланировано" {% if appointment.status == "Запланировано" %}selected{% endif %}>Запланировано</option>
+                <option value="Выполнено" {% if appointment.status == "Выполнено" %}selected{% endif %}>Выполнено</option>
+                <option value="Отменено" {% if appointment.status == "Отменено" %}selected{% endif %}>Отменено</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="/appointments" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}

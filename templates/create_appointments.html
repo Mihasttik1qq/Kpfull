@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Создать запись</h2>
+    <form method="post" action="/appointments/create">
+        <div class="mb-3">
+            <label class="form-label">Врач</label>
+            <select name="doctor_id" class="form-control" required>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}">{{ doctor.full_name }} ({{ doctor.specialization }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Пациент</label>
+            <select name="patient_id" class="form-control" required>
+                {% for patient in patients %}
+                <option value="{{ patient.id }}">{{ patient.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Дата и время</label>
+            <input type="datetime-local" name="date" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Тип записи</label>
+            <select name="type" class="form-control" required>
+                <option value="Приём">Приём</option>
+                <option value="Анализ">Анализ</option>
+                <option value="Операция">Операция</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Статус</label>
+            <select name="status" class="form-control">
+                <option value="Запланировано">Запланировано</option>
+                <option value="Выполнено">Выполнено</option>
+                <option value="Отменено">Отменено</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">Создать</button>
+        <a href="/appointments" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% import "macros/pagination.html" as pag %}
+{% extends "base.html" %}
+{% block content %}
+<h2>👨‍⚕️ Врачи</h2>
+
+<!-- Панель действий -->
+<div class="page-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+  <a href="/doctors/create" class="btn-add">➕ Добавить врача</a>
+
+  <!-- Экспорт -->
+  <a class="btn btn-edit" href="/export/doctors/docx">📄 Export DOCX</a>
+  <a class="btn btn-edit" href="/export/doctors/pdf" target="_blank">🧾 Export PDF</a>
+  <a class="btn btn-edit" href="/export/doctors/excel">📊 Export Excel</a>
+
+  <!-- Импорт Excel -->
+  <form action="/import/doctors/excel" method="post" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center;">
+    <input type="file" name="file" accept=".xlsx,.xls" required style="font-size:12px;">
+    <button type="submit" class="btn btn-edit">⬆️ Импорт Excel</button>
+  </form>
+
+  <!-- Импорт DOCX -->
+  <form action="/import/doctors/docx" method="post" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center;">
+    <input type="file" name="file" accept=".docx" required style="font-size:12px;">
+    <button type="submit" class="btn btn-edit">⬆️ Импорт DOCX</button>
+  </form>
+</div>
+
+<form method="get" action="/doctors" class="d-flex gap-2 mb-3">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="search" class="form-control"
+               placeholder="Поиск по ФИО, специализации, телефону..." value="{{ search }}">
+    </div>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Найти</button>
+    {% if search %}<a href="/doctors" class="btn btn-outline-secondary"><i class="bi bi-x"></i></a>{% endif %}
+</form>
+
+<div class="cards-container">
+  {% for doctor in doctors %}
+  {% set name = (doctor.full_name or '').strip() %}
+  {% set parts = name.split() %}
+  {% set in1 = (parts[0][0] if parts and parts[0] else '') %}
+  {% set in2 = (parts[1][0] if parts|length > 1 and parts[1] else '') %}
+  {% set initials = (in1 ~ in2)|upper if (in1 or in2) else '?' %}
+  <div class="card doctor-card">
+    <div class="card-header" style="display:flex;gap:12px;align-items:center;">
+      <div class="initials-circle" style="width:42px;height:42px;border-radius:50%;
+           display:flex;align-items:center;justify-content:center;
+           background:#009688; color:#fff; font-weight:700;">
+        {{ initials }}
+      </div>
+      <div>
+        <h3 style="margin:0">{{ name or '—' }}</h3>
+        <span class="status {{ (doctor.status or 'Неактивен')|lower }}">{{ doctor.status or 'Неактивен' }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <p>⭐ Рейтинг: 4.9</p>
+      <p>👥 Пациентов: {{ doctor.patients_count or 0 }}</p>
+      <p>🏥 {{ doctor.specialization or '—' }}</p>
+      <p>🚪 Кабинет: {{ doctor.office_number or 'Не назначен' }}</p>
+      <p>📞 {{ doctor.phone or '—' }}</p>
+      <p>✉️ {{ doctor.email or '—' }}</p>
+      <p>🕑 Опыт: {{ doctor.experience if doctor.experience is not none else '—' }}{{ ' лет' if doctor.experience is not none }}</p>
+    </div>
+    <div class="card-footer">
+      <a href="/doctors/edit/{{ doctor.id }}" class="btn btn-edit">✏️ Изменить</a>
+      <a href="/doctors/delete/{{ doctor.id }}" class="btn btn-delete">🗑 Удалить</a>
+    </div>
+  </div>
+    {% set extra = "" %}{% if search %}{% set extra = "&search=" + search %}{% endif %}
+{{ pag.render_pagination(page, total_pages, total, "/doctors", extra) }}
+  {% endfor %}
+</div>
+{% endblock %}

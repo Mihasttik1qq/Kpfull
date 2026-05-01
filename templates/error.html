@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg text-center" style="border-radius: 20px; overflow: hidden;">
+                <div class="p-5" style="background: linear-gradient(135deg, #006450 0%, #009688 100%);">
+                    <i class="bi bi-exclamation-triangle-fill text-white" style="font-size: 5rem;"></i>
+                    <h1 class="text-white mt-3">Упс! Ошибка {{ status_code }}</h1>
+                </div>
+                <div class="card-body p-5 bg-white">
+                    <h4 class="text-muted mb-4">{{ detail }}</h4>
+                    <p class="text-secondary mb-5">Что-то пошло не так. Наши специалисты уже решают данную проблему.</p>
+
+                    <a href="/dashboard" class="btn btn-lg text-white w-100"
+                       style="background-color: #009688; border-radius: 10px; font-weight: 600;">
+                       Вернуться на главную
+                    </a>
+
+                    <p class="mt-4 small text-muted">Если проблема повторяется, обратитесь в техподдержку клиники.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

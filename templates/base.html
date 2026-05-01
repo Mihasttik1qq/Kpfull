@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title or "Здоровье+" }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: url('/static/bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.5;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            z-index: 9999;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* Новая стильная шапка */
+        .custom-navbar {
+            background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+            padding: 15px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+            font-size: 1.6rem;
+            transition: transform 0.3s ease;
+        }
+        .navbar-brand:hover {
+            transform: scale(1.05);
+        }
+        .navbar-brand i {
+            color: #e74c3c;
+            margin-right: 8px;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.85) !important;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+            padding: 10px 16px !important;
+            border-radius: 25px;
+            position: relative;
+        }
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            background: rgba(231, 76, 60, 0.3);
+            color: #e74c3c !important;
+            font-weight: 500;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background: #e74c3c;
+            border-radius: 2px;
+        }
+
+        /* Анимация для пунктов меню */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .navbar-nav .nav-item {
+            animation: fadeInUp 0.3s ease forwards;
+            opacity: 0;
+        }
+        .navbar-nav .nav-item:nth-child(1) { animation-delay: 0.05s; }
+        .navbar-nav .nav-item:nth-child(2) { animation-delay: 0.1s; }
+        .navbar-nav .nav-item:nth-child(3) { animation-delay: 0.15s; }
+        .navbar-nav .nav-item:nth-child(4) { animation-delay: 0.2s; }
+        .navbar-nav .nav-item:nth-child(5) { animation-delay: 0.25s; }
+        .navbar-nav .nav-item:nth-child(6) { animation-delay: 0.3s; }
+        .navbar-nav .nav-item:nth-child(7) { animation-delay: 0.35s; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-right: 15px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            padding: 6px 18px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .user-info:hover {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.02);
+        }
+
+        .user-email {
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .user-email i { margin-right: 8px; color: #80cbc4; font-size: 0.9rem; }
+
+        .user-role {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        /* Бейджи — затемнённый белый (не яркий) */
+        .role-admin  { background: #e8e8e8; color: #2c3e50; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #d0d0d0; }
+        .role-doctor { background: #e8e8e8; color: #2c3e50; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #d0d0d0; }
+
+        .status-btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 30px;
+            padding: 6px 16px;
+        }
+        .status-btn:hover {
+            transform: scale(1.05);
+        }
+        .status-btn:active { transform: scale(0.95); }
+
+        .btn-custom {
+            border-radius: 30px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Пункт меню "только admin" — скрытый для врача */
+        .nav-admin-only { display: none; }
+        body.role-admin .nav-admin-only { display: list-item; }
+
+        .content {
+            padding: 30px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Анимация для карточек */
+        .card {
+            border-radius: 15px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+        }
+    </style>
+</head>
+<body class="role-{{ user_role or 'guest' }}">
+
+<nav class="navbar navbar-expand-lg navbar-dark custom-navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="bi bi-heart-pulse"></i> Здоровье+
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if current=='dashboard' %}active{% endif %}" href="/dashboard">
+                        <i class="bi bi-graph-up"></i> Главная
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current=='doctors' %}active{% endif %}" href="/doctors">
+                        <i class="bi bi-people"></i> Врачи
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current=='patients' %}active{% endif %}" href="/patients">
+                        <i class="bi bi-person-lines-fill"></i> Пациенты
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current=='appointments' %}active{% endif %}" href="/appointments">
+                        <i class="bi bi-calendar-check"></i> Записи
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current=='medications' %}active{% endif %}" href="/medications">
+                        <i class="bi bi-capsule"></i> Медикаменты
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current=='prescriptions' %}active{% endif %}" href="/prescriptions">
+                        <i class="bi bi-file-earmark-medical"></i> Рецепты
+                    </a>
+                </li>
+
+                {# Аудит — только admin #}
+                {% if user_role == 'admin' %}
+                <li class="nav-item nav-admin-only">
+                    <a class="nav-link {% if current=='audit' %}active{% endif %}" href="/audit">
+                        <i class="bi bi-shield-lock"></i> Аудит
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="d-flex align-items-center">
+                <!-- Ссылка на профиль -->
+                <a href="/profile" class="user-info text-decoration-none">
+                    <div class="user-email">
+                        <i class="bi bi-person-circle"></i>
+                        {{ request.session.get('user') if request.session.get('user') else 'guest@clinic.local' }}
+                    </div>
+                    {% if user_role %}
+                        <span class="user-role {% if user_role == 'admin' %}role-admin{% else %}role-doctor{% endif %}">
+                            {% if user_role == 'admin' %}👑{% else %}🩺{% endif %} {{ user_role|upper }}
+                        </span>
+                    {% endif %}
+                </a>
+
+                <!-- Кнопка статуса -->
+                <span id="statusToggle" onclick="toggleStatus()"
+                      class="btn btn-sm status-btn {% if user_status == 'online' %}btn-success{% else %}btn-outline-secondary{% endif %} me-2">
+                    <i class="bi {% if user_status == 'online' %}bi-wifi{% else %}bi-wifi-off{% endif %}"></i>
+                    <span id="statusLabel">{{ user_status|upper if user_status else 'ОНЛАЙН' }}</span>
+                </span>
+
+                <!-- Выход -->
+                <a href="/logout" class="btn btn-danger btn-custom">
+                    <i class="bi bi-box-arrow-right"></i> Выйти
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Toast -->
+<div class="toast-notification">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true"
+         data-bs-autohide="true" data-bs-delay="3000">
+        <div class="toast-header">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong class="me-auto">Уведомление</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage">Сообщение</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+async function toggleStatus() {
+    const btn = document.getElementById('statusToggle');
+    const label = document.getElementById('statusLabel');
+    const icon = btn.querySelector('i');
+    btn.style.transform = 'scale(0.95)';
+    setTimeout(() => { btn.style.transform = ''; }, 200);
+    try {
+        const res = await fetch('/api/toggle_status', {method: 'POST'});
+        const data = await res.json();
+        if (data.status === 'online') {
+            btn.classList.replace('btn-outline-secondary','btn-success');
+            icon.className = 'bi bi-wifi';
+            label.innerText = 'ОНЛАЙН';
+            showToast('Статус: ОНЛАЙН', 'success');
+        } else {
+            btn.classList.replace('btn-success','btn-outline-secondary');
+            icon.className = 'bi bi-wifi-off';
+            label.innerText = 'ОФФЛАЙН';
+            showToast('Статус: ОФФЛАЙН', 'warning');
+        }
+    } catch { showToast('Ошибка статуса', 'danger'); }
+}
+
+function confirmAction(e, message) {
+    if (!confirm(message || "Переместить в архив?")) { e.preventDefault(); return false; }
+    showToast('Запись удалена', 'success');
+    return true;
+}
+
+function showToast(message, type = 'success') {
+    const el = document.getElementById('liveToast');
+    const body = document.getElementById('toastMessage');
+    const header = el.querySelector('.toast-header');
+    const icon = header.querySelector('i');
+    body.textContent = message;
+    const cfg = {
+        success: ['bi-check-circle-fill text-success', 'Успех'],
+        danger:  ['bi-exclamation-triangle-fill text-danger', 'Ошибка'],
+        warning: ['bi-exclamation-circle-fill text-warning', 'Внимание'],
+        info:    ['bi-info-circle-fill text-info', 'Информация'],
+    };
+    const [cls, title] = cfg[type] || cfg.info;
+    icon.className = `bi ${cls} me-2`;
+    header.querySelector('strong').innerHTML = title;
+    new bootstrap.Toast(el).show();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.has('import_ok'))
+        showToast(`Импорт: +${p.get('imported')||0} записей`, 'success');
+    if (p.has('error'))
+        showToast(decodeURIComponent(p.get('error')), 'danger');
+    if (p.has('pwd_ok'))
+        showToast('Пароль успешно изменён!', 'success');
+    if (p.has('pwd_error'))
+        showToast(decodeURIComponent(p.get('pwd_error')), 'danger');
+});
+</script>
+
+</body>
+</html>

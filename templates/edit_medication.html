@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>✏️ Редактировать медикамент</h2>
+<form method="post">
+    <div class="mb-3">
+        <label>Название</label>
+        <input type="text" name="name" class="form-control" value="{{ medication.name }}" required>
+    </div>
+    <div class="mb-3">
+        <label>Производитель</label>
+        <input type="text" name="manufacturer" class="form-control" value="{{ medication.manufacturer or '' }}">
+    </div>
+    <div class="mb-3">
+        <label>Дозировка</label>
+        <input type="text" name="dosage" class="form-control" value="{{ medication.dosage or '' }}">
+    </div>
+    <div class="mb-3">
+        <label>Форма выпуска</label>
+        <input type="text" name="form" class="form-control" value="{{ medication.form or '' }}">
+    </div>
+    <div class="mb-3">
+        <label>Цена (руб.)</label>
+        <input type="number" name="price" class="form-control" value="{{ medication.price or 0 }}">
+    </div>
+    <div class="mb-3">
+        <label>Остаток на складе</label>
+        <input type="number" name="stock_quantity" class="form-control" value="{{ medication.stock_quantity or 0 }}">
+    </div>
+    <div class="mb-3">
+        <label>Описание</label>
+        <textarea name="description" class="form-control">{{ medication.description or '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Сохранить</button>
+    <a href="/medications" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

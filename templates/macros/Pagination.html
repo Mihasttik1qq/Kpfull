@@ -1,0 +1,38 @@
+{% macro render_pagination(page, total_pages, total, base_url, extra_params="") %}
+{% if total_pages > 1 %}
+<div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+    <div class="text-muted small">
+        Всего записей: <strong>{{ total }}</strong> &nbsp;&middot;&nbsp; Страница {{ page }} из {{ total_pages }}
+    </div>
+    <nav>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                <a class="page-link" href="{{ base_url }}?page=1{{ extra_params }}">&laquo;</a>
+            </li>
+            <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                <a class="page-link" href="{{ base_url }}?page={{ page - 1 }}{{ extra_params }}">&lsaquo;</a>
+            </li>
+            {% set start = [page - 2, 1] | max %}
+            {% set end = [page + 2, total_pages] | min %}
+            {% if start > 1 %}
+                <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+            {% endif %}
+            {% for p in range(start, end + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="{{ base_url }}?page={{ p }}{{ extra_params }}">{{ p }}</a>
+                </li>
+            {% endfor %}
+            {% if end < total_pages %}
+                <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+            {% endif %}
+            <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                <a class="page-link" href="{{ base_url }}?page={{ page + 1 }}{{ extra_params }}">&rsaquo;</a>
+            </li>
+            <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                <a class="page-link" href="{{ base_url }}?page={{ total_pages }}{{ extra_params }}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endmacro %}

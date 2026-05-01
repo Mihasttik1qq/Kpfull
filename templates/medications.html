@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>💊 Медикаменты</h2>
+<div class="page-actions">
+    <a href="/medications/create" class="btn-add">➕ Добавить медикамент</a>
+    <a class="btn btn-edit" href="/export/medications/excel">📊 Export Excel</a>
+
+    <form method="get" action="/medications" class="d-flex gap-2 mb-3">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="search" class="form-control"
+               placeholder="Поиск по названию, производителю..." value="{{ search }}">
+    </div>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Найти</button>
+    {% if search %}<a href="/medications" class="btn btn-outline-secondary"><i class="bi bi-x"></i></a>{% endif %}
+</form>
+
+</div>
+<div class="cards-container">
+{% for med in medications %}
+<div class="card">
+    <h3>{{ med.name }}</h3>
+    <p><strong>Производитель:</strong> {{ med.manufacturer or '—' }}</p>
+    <p><strong>Дозировка:</strong> {{ med.dosage or '—' }}</p>
+    <p><strong>Форма:</strong> {{ med.form or '—' }}</p>
+    <p><strong>Цена:</strong> {{ med.price }} руб.</p>
+    <p><strong>Остаток:</strong> {{ med.stock_quantity }} шт.</p>
+    <p><em>{{ med.description or 'Без описания' }}</em></p>
+    <div class="card-footer">
+        <a href="/medications/edit/{{ med.id }}" class="btn btn-edit">✏️ Изменить</a>
+        <a href="/medications/delete/{{ med.id }}" class="btn btn-delete">🗑 Удалить</a>
+    </div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>➕ Выписать рецепт</h2>
+<form method="post">
+    <div class="mb-3">
+        <label>Пациент</label>
+        <select name="patient_id" class="form-control" required>
+            {% for p in patients %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Врач</label>
+        <select name="doctor_id" class="form-control" required>
+            {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Медикамент</label>
+        <select name="medication_id" class="form-control">
+            <option value="">Не выбран</option>
+            {% for m in medications %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Срок действия (дней)</label>
+        <input type="number" name="validity_days" class="form-control" value="30">
+    </div>
+    <div class="mb-3">
+        <label>Инструкция по применению</label>
+        <textarea name="dosage_instructions" class="form-control"></textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Создать</button>
+    <a href="/prescriptions" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🤧Пациенты</h2>
+
+<div class="page-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+  <a href="/patients/create" class="btn-add">➕ Добавить пациента</a>
+
+  <a class="btn btn-edit" href="/export/patients/docx">📄 Export DOCX</a>
+  <a class="btn btn-edit" href="/export/patients/pdf" target="_blank">🧾 Export PDF</a>
+  <a class="btn btn-edit" href="/export/patients/excel">📊 Export Excel</a>
+
+  <form action="/import/patients/excel" method="post" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center;">
+    <input type="file" name="file" accept=".xlsx,.xls" required style="font-size:12px;">
+    <button type="submit" class="btn btn-edit">⬆️ Импорт Excel</button>
+  </form>
+
+  <form action="/import/patients/docx" method="post" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center;">
+    <input type="file" name="file" accept=".docx" required style="font-size:12px;">
+    <button type="submit" class="btn btn-edit">⬆️ Импорт DOCX</button>
+  </form>
+</div>
+
+<form method="get" action="/patients" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="search" class="form-control"
+                   placeholder="Поиск по ФИО, диагнозу..." value="{{ search }}">
+        </div>
+    </div>
+    <div class="col-md-3">
+        <select name="priority" class="form-select">
+            <option value="">Все приоритеты</option>
+            <option value="Обычный" {% if priority=="Обычный" %}selected{% endif %}>🟠Обычный</option>
+            <option value="Высокий" {% if priority=="Высокий" %}selected{% endif %}>🔴 Высокий</option>
+            <option value="Низкий" {% if priority=="Низкий" %}selected{% endif %}>🟢 Низкий</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-funnel"></i> Найти</button>
+    </div>
+    <div class="col-md-1">
+        {% if search or priority %}<a href="/patients" class="btn btn-outline-secondary w-100"><i class="bi bi-x"></i></a>{% endif %}
+    </div>
+</form>
+
+<div class="cards-grid">
+  {% for patient in patients %}
+  <div class="card">
+    <div class="card-header">
+      <strong>{{ patient.full_name or '—' }}</strong>
+      <span class="badge {% if patient.priority == 'Высокий' %}red{% elif patient.priority == 'Средний' %}yellow{% else %}green{% endif %}">
+        {{ patient.priority or 'Обычный' }} приоритет
+      </span>
+    </div>
+    <p>Возраст: {{ patient.age if patient.age is not none else '—' }}</p>
+    <p><i class="fa-solid fa-phone"></i> {{ patient.phone or '—' }}</p>
+    <p><i class="fa-solid fa-envelope"></i> {{ patient.email or '—' }}</p>
+    <p>Состояние: {{ patient.condition or '—' }}</p>
+    <div class="card-actions">
+      <a href="/patients/edit/{{ patient.id }}" class="btn btn-edit"><i class="fa fa-pen"></i> Изменить</a>
+      <a href="/patients/delete/{{ patient.id }}" class="btn btn-delete"><i class="fa fa-trash"></i> Удалить</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

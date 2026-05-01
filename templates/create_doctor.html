@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Добавить врача</h2>
+
+<form action="/doctors/create" method="post" class="card p-4 shadow-sm" style="max-width:720px">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">ФИО</label>
+      <input type="text" name="full_name" class="form-control" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Специализация</label>
+      <input type="text" name="specialization" class="form-control" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Телефон</label>
+      <input type="text" name="phone" class="form-control">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Опыт (лет)</label>
+      <input type="number" name="experience" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Статус</label>
+      <select name="status" class="form-control">
+        <option value="Активен">Активен</option>
+        <option value="Неактивен">Неактивен</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Кабинет</label>
+      <input type="text" name="office_number" class="form-control">
+    </div>
+  </div>
+  <div class="mt-3">
+    <button type="submit" class="btn btn-success btn-custom">Сохранить</button>
+    <a href="/doctors" class="btn btn-secondary btn-custom">Назад</a>
+  </div>
+</form>
+{% endblock %}

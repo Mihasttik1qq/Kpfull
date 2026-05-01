@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+jinja2
+python-multipart
+itsdangerous
+werkzeug
+pydantic
+python-dotenv
+uvicorn[standard]
+reportlab
+docx
+openpyxl

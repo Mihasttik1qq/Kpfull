@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <!-- Шапка (только выделение надписей - цвета поменял на профессиональные) -->
+    <div class="dashboard-header">
+        <h2>🏥 МедКлиника "Здоровье+"</h2>
+        <p>Современная медицина для вашего здоровья</p>
+        <div class="stats-icons" style="display: flex; gap: 15px; margin-top: 15px;">
+            <span style="background: #2c3e50; color: white; padding: 6px 18px; border-radius: 25px; font-size: 0.9rem; font-weight: 500;">👨‍⚕️ 15+ лет опыта</span>
+            <span style="background: #3d5a73; color: white; padding: 6px 18px; border-radius: 25px; font-size: 0.9rem; font-weight: 500;">⭐ 4.9 рейтинг</span>
+            <span style="background: #2c6e6e; color: white; padding: 6px 18px; border-radius: 25px; font-size: 0.9rem; font-weight: 500;">👥 10000+ пациентов</span>
+        </div>
+    </div>
+
+    <!-- Карточки с общей статистикой -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">👨‍⚕️ Врачи</h5>
+                    <p class="display-6">{{ doctors|length }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">🧑 Пациенты</h5>
+                    <p class="display-6">{{ patients|length }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">📅 Записи</h5>
+                    <p class="display-6">{{ appointments|length }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Графики - все одинакового размера -->
+    <div class="row mb-4">
+        <div class="col-md-4 d-flex">
+            <div class="card shadow-sm w-100">
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title text-center">📅 Записи по дням</h6>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="appointmentsChart" style="max-height: 220px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex">
+            <div class="card shadow-sm w-100">
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title text-center">⭐ Приоритеты пациентов</h6>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="patientsChart" style="max-height: 220px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex">
+            <div class="card shadow-sm w-100">
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title text-center">⚕️ Специализации врачей</h6>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="doctorsChart" style="max-height: 220px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 📅 Записи по дням (цвета не менял)
+    new Chart(document.getElementById("appointmentsChart"), {
+        type: "line",
+        data: {
+            labels: {{ day_labels | default([]) | tojson }},
+            datasets: [{
+                label: "Записи",
+                data: {{ day_counts | default([]) | tojson }},
+                borderColor: "#0f8b84",
+                backgroundColor: "rgba(15, 139, 132, 0.2)",
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+            }
+        }
+    });
+
+    // ⭐ Приоритеты пациентов (цвета не менял, только добавил проценты)
+    new Chart(document.getElementById("patientsChart"), {
+        type: "doughnut",
+        data: {
+            labels: {{ priority_labels | default([]) | tojson }},
+            datasets: [{
+                data: {{ priority_counts | default([]) | tojson }},
+                backgroundColor: ["#0f8b84", "#f39c12", "#e74c3c", "#3498db"],
+                borderWidth: 2,
+                borderColor: "#fff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { boxWidth: 10, font: { size: 10 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.raw || 0;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percent = ((value / total) * 100).toFixed(1);
+                            return `${label}: ${value} (${percent}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // ⚕️ Специализации врачей (цвета не менял)
+    new Chart(document.getElementById("doctorsChart"), {
+        type: "bar",
+        data: {
+            labels: {{ specialization_labels | default([]) | tojson }},
+            datasets: [{
+                label: "Количество",
+                data: {{ specialization_values | default([]) | tojson }},
+                backgroundColor: "#0f8b84"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } },
+                x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 9 } } }
+            }
+        }
+    });
+</script>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header d-flex justify-content-between align-items-center"
+                 style="background: linear-gradient(135deg, #c0392b, #e74c3c); color:white; border-radius: 12px 12px 0 0;">
+                <div>
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>FDA: Последние отзывы препаратов</strong>
+                    <small class="opacity-75 ms-2">openFDA Drug Enforcement API</small>
+                </div>
+                <span class="badge bg-light text-dark">Реальные данные</span>
+            </div>
+            <div class="card-body p-0">
+                {% if fda_recalls %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Препарат</th>
+                                <th>Причина отзыва</th>
+                                <th style="width:110px">Класс</th>
+                                <th style="width:90px">Дата</th>
+                                <th style="width:90px">Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in fda_recalls %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold small" title="{{ r.product }}">
+                                        {{ r.product[:60] }}{% if r.product|length > 60 %}…{% endif %}
+                                    </span>
+                                    <br><span class="text-muted small">{{ r.recalling_firm }}</span>
+                                </td>
+                                <td class="small text-muted" title="{{ r.reason }}">
+                                    {{ r.reason[:80] }}{% if r.reason|length > 80 %}…{% endif %}
+                                </td>
+                                <td>
+                                    {% set cls_color = {'Class I': 'danger', 'Class II': 'warning', 'Class III': 'info'} %}
+                                    <span class="badge bg-{{ cls_color.get(r.classification, 'secondary') }}">
+                                        {{ r.classification }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">
+                                    {% if r.date and r.date|length >= 8 %}
+                                        {{ r.date[6:8] }}.{{ r.date[4:6] }}.{{ r.date[0:4] }}
+                                    {% else %}{{ r.date }}{% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if r.status == 'Ongoing' %}warning{% else %}secondary{% endif %}">
+                                        {{ r.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-wifi-off fs-3 d-block mb-2"></i>
+                    Данные FDA недоступны — нет соединения с API
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer text-muted small d-flex justify-content-between">
+                <span>Источник: <a href="https://open.fda.gov" target="_blank">openFDA</a> — бесплатный публичный API</span>
+                <a href="/api/fda/recalls?limit=10" target="_blank" class="text-decoration-none">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>JSON API
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{# ===== БЛОК 2: FDA — Топ побочных реакций + Аудит ===== #}
+<div class="row g-4 mt-2">
+
+    {# FDA Реакции #}
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header fw-semibold"
+                 style="background: linear-gradient(135deg, #8e44ad, #9b59b6); color:white; border-radius: 12px 12px 0 0;">
+                <i class="bi bi-bar-chart-fill me-2"></i>Топ-5 побочных реакций (FDA)
+            </div>
+            <div class="card-body">
+                {% if fda_reactions %}
+                    {% set max_count = fda_reactions[0].count %}
+                    {% for reaction in fda_reactions %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>{{ reaction.term | title }}</span>
+                            <span class="text-muted">{{ "{:,}".format(reaction.count) }} случаев</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar"
+                                 style="width: {{ (reaction.count / max_count * 100) | round }}%; background: linear-gradient(90deg, #8e44ad, #9b59b6);">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <p class="text-muted small mt-3 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Данные из FDA Adverse Event Reporting System (FAERS)
+                    </p>
+                {% else %}
+                <div class="text-center py-3 text-muted">
+                    <i class="bi bi-wifi-off"></i> Данные недоступны
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# Аудит-лог последние события #}
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header d-flex justify-content-between align-items-center fw-semibold"
+                 style="background: linear-gradient(135deg, #1a252f, #2c3e50); color:white; border-radius: 12px 12px 0 0;">
+                <span><i class="bi bi-shield-lock-fill me-2"></i>Последние действия</span>
+                {% if user_role == 'admin' %}
+                <a href="/audit" class="btn btn-sm btn-outline-light">Все логи</a>
+                {% endif %}
+            </div>
+            <div class="card-body p-0">
+                {% if recent_logs %}
+                <ul class="list-group list-group-flush">
+                    {% for log in recent_logs %}
+                    <li class="list-group-item px-3 py-2">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                {% set action_colors = {
+                                    'LOGIN': 'success',
+                                    'LOGOUT': 'secondary',
+                                    'CREATE': 'primary',
+                                    'UPDATE': 'warning',
+                                    'DELETE': 'danger',
+                                    'EXPORT': 'info'
+                                } %}
+                                <span class="badge bg-{{ action_colors.get(log.action, 'light') }} me-2">
+                                    {{ log.action }}
+                                </span>
+                                <span class="small">{{ log.entity }}</span>
+                                {% if log.entity_id %}
+                                <span class="text-muted small"> #{{ log.entity_id }}</span>
+                                {% endif %}
+                                <br>
+                                <span class="text-muted" style="font-size: 0.75rem;">
+                                    {{ log.user_email }}
+                                </span>
+                            </div>
+                            <span class="text-muted" style="font-size: 0.72rem; white-space: nowrap;">
+                                {{ log.created_at.strftime('%H:%M') }}<br>
+                                {{ log.created_at.strftime('%d.%m') }}
+                            </span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-clock-history fs-3 d-block mb-2"></i>
+                    Действий пока нет
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ===== ТАКЖЕ: добавь в navbar в base.html ссылку на аудит для admin ===== #}
+{#
+{% if user_role == 'admin' %}
+<li class="nav-item">
+    <a class="nav-link {% if current=='audit' %}active{% endif %}" href="/audit">
+        <i class="bi bi-shield-lock"></i> Аудит
+    </a>
+</li>
+{% endif %}
+#}
+
+{% endblock %}
